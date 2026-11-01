@@ -1,0 +1,24 @@
+# Extracted training / validation frames
+data/frames/
+
+# Downloaded source videos (licenses and URLs live in data/videos/SOURCES.md)
+data/videos/**/*.webm
+data/videos/**/*.mp4
+data/videos/**/*.mov
+data/videos/**/*.mkv
+data/videos/**/*.avi
+data/videos/**/*.m4v
+
+# Upscaled / inference output videos
+data/outputs/
+
+# Frame-pair and smoke-run images from model_pipeline
+model_pipeline/data/
+model_pipeline/sample_data/
+model_pipeline/sample_1080p.mp4
+
+# Generated browser demo clip
+web_app/public/sample_480p.mp4
+
+# Unused Vite starter image
+web_app/src/assets/hero.png
