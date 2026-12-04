@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Neural SR x2 (prototype)",
+  "version": "0.1.0",
+  "description": "Upscales the largest video on a page with a small neural network on your GPU.",
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }]
+}

@@ -34,6 +34,8 @@ export interface FrameMetrics {
   fps: number
   pooledMemoryMb: number
   zeroCopyCapture: boolean
+  /** Frames stay on the GPU end to end (no CPU readback / putImageData). */
+  gpuResident: boolean
   adaptive: AdaptiveSnapshot
   content: ContentMetrics
   bandwidth: BandwidthSnapshot
@@ -46,6 +48,7 @@ export const INITIAL_METRICS: FrameMetrics = {
   fps: 0,
   pooledMemoryMb: 0,
   zeroCopyCapture: false,
+  gpuResident: false,
   adaptive: INITIAL_ADAPTIVE_SNAPSHOT,
   content: {
     inferredFrames: 0,

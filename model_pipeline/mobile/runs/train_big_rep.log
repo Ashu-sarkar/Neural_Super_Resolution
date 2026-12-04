@@ -1,0 +1,10 @@
+rgb_big_rep iter 2000 val 42.28 best 42.28 101s
+rgb_big_rep iter 4000 val 42.74 best 42.74 203s
+rgb_big_rep iter 6000 val 43.15 best 43.15 309s
+rgb_big_rep iter 8000 val 43.31 best 43.31 412s
+rgb_big_rep iter 10000 val 43.38 best 43.38 515s
+rgb_big_rep iter 12000 val 43.46 best 43.46 619s
+rgb_big_rep iter 14000 val 43.30 best 43.46 727s
+rgb_big_rep iter 16000 val 43.50 best 43.50 835s
+rgb_big_rep iter 18000 val 43.50 best 43.50 943s
+rgb_big_rep iter 20000 val 43.51 best 43.51 1050s

@@ -57,6 +57,13 @@ export interface ContentStats {
   isStatic: boolean
 }
 
+/** Sample layout, shared with the GPU sampler so both paths see identical points. */
+export interface LumaGrid {
+  readonly stride: number
+  readonly cols: number
+  readonly rows: number
+}
+
 const FNV_OFFSET = 0x811c9dc5 | 0
 const FNV_PRIME = 0x01000193
 
@@ -73,6 +80,7 @@ export class ContentAnalyzer {
   private readonly options: ContentAnalyzerOptions
   private readonly clock: () => number
   private readonly sampleCount: number
+  public readonly grid: LumaGrid
   private readonly offsets: Uint32Array // RGBA byte offset of each sample
   private readonly tileOf: Uint8Array // tile index of each sample
   private readonly tileSamples: Uint32Array
@@ -96,6 +104,7 @@ export class ContentAnalyzer {
     const cols = Math.floor(INPUT_WIDTH / stride)
     const rows = Math.floor(INPUT_HEIGHT / stride)
     this.sampleCount = cols * rows
+    this.grid = { stride, cols, rows }
     this.offsets = new Uint32Array(this.sampleCount)
     this.tileOf = new Uint8Array(this.sampleCount)
     this.tileSamples = new Uint32Array(tileCols * tileRows)
@@ -130,7 +139,32 @@ export class ContentAnalyzer {
    * once the frame is actually sent to the model.
    */
   public analyze(rgba: Uint8ClampedArray): boolean {
-    const { offsets, tileOf, current, reference, tileDiff, tileSamples } = this
+    const { offsets, current } = this
+    for (let i = 0; i < this.sampleCount; i += 1) {
+      const o = offsets[i]
+      // Integer BT.601-ish luma: (77R + 150G + 29B) / 256
+      current[i] = (77 * rgba[o] + 150 * rgba[o + 1] + 29 * rgba[o + 2]) >> 8
+    }
+    return this.compareCurrent()
+  }
+
+  /**
+   * Same as `analyze`, for a luma grid already sampled elsewhere (the GPU
+   * path's `sample_luma` shader), laid out as `grid` describes.
+   */
+  public analyzeLuma(luma: ArrayLike<number>): boolean {
+    if (luma.length < this.sampleCount) {
+      throw new Error(`Luma grid has ${luma.length} samples; expected ${this.sampleCount}.`)
+    }
+    const current = this.current
+    for (let i = 0; i < this.sampleCount; i += 1) {
+      current[i] = luma[i]
+    }
+    return this.compareCurrent()
+  }
+
+  private compareCurrent(): boolean {
+    const { tileOf, current, reference, tileDiff, tileSamples } = this
     const pixelDelta = this.options.pixelDelta
     const compare = this.hasReference
     const count = this.sampleCount
@@ -141,10 +175,7 @@ export class ContentAnalyzer {
     let changed = 0
 
     for (let i = 0; i < count; i += 1) {
-      const o = offsets[i]
-      // Integer BT.601-ish luma: (77R + 150G + 29B) / 256
-      const luma = (77 * rgba[o] + 150 * rgba[o + 1] + 29 * rgba[o + 2]) >> 8
-      current[i] = luma
+      const luma = current[i]
       checksum = Math.imul(checksum ^ (luma >> 3), FNV_PRIME)
 
       if (compare) {

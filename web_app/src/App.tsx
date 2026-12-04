@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { resolveAssetUrl } from './assets'
 import { MetricsPanel } from './components/MetricsPanel'
 import { VideoPlayer } from './components/VideoPlayer'
 import { InferenceEngine } from './engine/InferenceEngine'
@@ -26,7 +27,7 @@ const STATUS_COPY: Record<
   ready: {
     eyebrow: 'Pipeline online',
     title: 'Real-time ×2 reconstruction',
-    description: 'FSRCNN is processing frames locally in your browser.',
+    description: 'FastSR is processing frames locally in your browser.',
   },
   error: {
     eyebrow: 'Initialization failed',
@@ -35,8 +36,18 @@ const STATUS_COPY: Record<
   },
 }
 
+// `?video=local/clip.mp4` plays another clip from `public/` (default: the sample).
+const videoParam = new URLSearchParams(window.location.search).get('video')
+const VIDEO_SRC = videoParam ? resolveAssetUrl(videoParam) : undefined
+
 function App() {
-  const [engine] = useState(() => new InferenceEngine())
+  // `?pipeline=cpu` forces the CPU-staged baseline for A/B latency comparisons.
+  const [engine] = useState(
+    () =>
+      new InferenceEngine({
+        gpuResident: new URLSearchParams(window.location.search).get('pipeline') !== 'cpu',
+      }),
+  )
   const [status, setStatus] = useState<PipelineStatus>('loading')
   const [error, setError] = useState<string | null>(null)
   const [metrics, setMetrics] = useState<FrameMetrics>(INITIAL_METRICS)
@@ -132,6 +143,7 @@ function App() {
         <div className="relative">
           <VideoPlayer
             engine={engine}
+            src={VIDEO_SRC}
             ready={status === 'ready'}
             adaptive={metrics.adaptive}
             onMetrics={handleMetrics}
@@ -155,7 +167,7 @@ function App() {
         <MetricsPanel metrics={metrics} />
 
         <footer className="mt-5 flex flex-col gap-2 text-[10px] uppercase tracking-[0.16em] text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-          <span>ONNX Runtime Web · FSRCNN FP16 · 854 × 480 input</span>
+          <span>ONNX Runtime Web · FastSR FP16 · 854 × 480 input</span>
           <span>Frames never leave this device</span>
         </footer>
       </div>

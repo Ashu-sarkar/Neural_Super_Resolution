@@ -1,16 +1,18 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { OUTPUT_HEIGHT, OUTPUT_WIDTH, TARGET_FRAME_MS } from '../config'
 import { DEFAULT_ADAPTIVE_OPTIONS } from '../engine/AdaptiveController'
 import type { PerformanceMode } from '../engine/AdaptiveController'
+import { BenchmarkProfiler, type BenchmarkTestReport } from '../engine/BenchmarkProfiler'
 import type { FrameMetrics } from '../types'
+import { TestReportModal } from './TestReportModal'
 
 interface MetricsPanelProps {
   metrics: FrameMetrics
 }
 
 const { degradeAboveMs, recoverBelowMs } = DEFAULT_ADAPTIVE_OPTIONS
-const GAUGE_MAX_MS = 30
+const GAUGE_MAX_MS = 40
 
 const MODE_STYLE: Record<PerformanceMode, { dot: string; text: string }> = {
   'full-neural': { dot: 'bg-emerald-400 shadow-[0_0_8px_#34d399]', text: 'text-emerald-300' },
@@ -22,6 +24,7 @@ export function MetricsPanel({ metrics }: MetricsPanelProps) {
   const { adaptive, content, bandwidth } = metrics
   const withinBudget = metrics.frameTimeMs > 0 && metrics.frameTimeMs < TARGET_FRAME_MS
   const style = MODE_STYLE[adaptive.mode]
+  const [report, setReport] = useState<BenchmarkTestReport | null>(null)
 
   return (
     <div className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -75,7 +78,10 @@ export function MetricsPanel({ metrics }: MetricsPanelProps) {
             value={metrics.backend === 'webgpu' ? 'WebGPU' : 'WASM fallback'}
             accent
           />
-          <Metric label="Playback" value={`${metrics.fps.toFixed(0)} FPS`} />
+          <Metric
+            label="Playback"
+            value={`${metrics.fps < 10 ? metrics.fps.toFixed(1) : metrics.fps.toFixed(0)} FPS`}
+          />
           <Metric label="Inference" value={`${metrics.inferenceLatencyMs.toFixed(1)} ms`} />
           <Metric
             label="Frame time"
@@ -85,14 +91,29 @@ export function MetricsPanel({ metrics }: MetricsPanelProps) {
           <Metric label="Frame pool" value={`${metrics.pooledMemoryMb.toFixed(1)} MB`} />
           <Metric
             label="Capture path"
-            value={metrics.zeroCopyCapture ? 'VideoFrame (0-copy)' : 'Canvas readback'}
+            value={
+              metrics.gpuResident
+                ? 'GPU-resident (FP16)'
+                : metrics.zeroCopyCapture
+                  ? 'VideoFrame (0-copy)'
+                  : 'Canvas readback'
+            }
           />
         </dl>
         <p className="mt-4 text-[11px] text-slate-500">
           60 FPS budget: &lt; {(Math.floor(TARGET_FRAME_MS * 10) / 10).toFixed(1)} ms per frame · session{' '}
           {bandwidth.playedSeconds.toFixed(0)} s
         </p>
+        <button
+          type="button"
+          onClick={() => setReport(BenchmarkProfiler.instance.exportTestReport())}
+          className="mt-4 w-full rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-400/15"
+        >
+          Export Benchmark Report
+        </button>
       </Card>
+
+      {report && <TestReportModal report={report} onClose={() => setReport(null)} />}
     </div>
   )
 }

@@ -3,9 +3,9 @@ import { RollingWindow } from './RollingWindow'
 /**
  * Performance governor for the neural pipeline.
  *
- *   full-neural ──(rolling > 18 ms)──▶ frame-skip ──(rolling > 18 ms)──▶ canvas-fallback
+ *   full-neural ──(rolling > 30 ms)──▶ frame-skip ──(rolling > 30 ms)──▶ canvas-fallback
  *        ▲                                 │                                    │
- *        └────(rolling < 12 ms)────────────┘◀──(probe frames < 12 ms)──────────┘
+ *        └────(rolling < 26 ms)────────────┘◀──(probe frames < 26 ms)──────────┘
  *
  * Latency is the end-to-end cost of a *neural* frame (capture → inference →
  * readback → present), averaged over a sliding 1 s window. Bypassed and
@@ -44,8 +44,10 @@ export interface AdaptiveOptions {
 }
 
 export const DEFAULT_ADAPTIVE_OPTIONS: AdaptiveOptions = {
-  degradeAboveMs: 18,
-  recoverBelowMs: 12,
+  // Matches the 30 ms end-to-end budget (FastSR measures ~27-28 ms); a
+  // tighter threshold would alternate bicubic frames in and cost quality.
+  degradeAboveMs: 30,
+  recoverBelowMs: 26,
   windowMs: 1000,
   minSamples: 6,
   minDwellMs: 1500,
@@ -73,7 +75,7 @@ export interface AdaptiveSnapshot {
 const MODE_COPY: Record<PerformanceMode, { label: string; description: string }> = {
   'full-neural': {
     label: 'Full neural',
-    description: 'FSRCNN ×2 on every frame',
+    description: 'FastSR ×2 on every frame',
   },
   'frame-skip': {
     label: 'Frame skipping',

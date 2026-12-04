@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SR architecture latency sweep</title>
+<body style="font:12px monospace;background:#111;color:#ddd">
+<pre id="out">Dev server only. Times every model in /models/sweep/index.json on WebGPU (FP16 IO, GPU-resident).</pre>
+<script type="module">
+// Latency depends on architecture, not weights, so random-weight graphs are
+// enough to decide which designs can meet the frame budget.
+const ort = await import('/node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs')
+ort.env.wasm.wasmPaths = '/ort/'
+const H = 480, W = 854, N = 20
+const out = document.getElementById('out')
+const pct = (a, p) => [...a].sort((x, y) => x - y)[Math.floor(a.length * p)]
+// ?models=a,b times only those files from /models/sweep (3-channel); default: index.json.
+const only = new URLSearchParams(location.search).get('models')
+const list = only
+  ? only.split(',').map((name) => ({ name, ch: 3, macsPerPx: 0 }))
+  : await (await fetch('/models/sweep/index.json')).json()
+if (!only) list.unshift({ name: '../fsrcnn_x2_fp16io', ch: 3, macsPerPx: 14928, reference: true })
+const rows = []
+window.__sweep = 'running'
+for (const m of list) {
+  try {
+    const session = await ort.InferenceSession.create(`/models/sweep/${m.name}.onnx`, {
+      executionProviders: ['webgpu'], graphOptimizationLevel: 'all', preferredOutputLocation: 'gpu-buffer',
+    })
+    const device = await ort.env.webgpu.device
+    const buf = device.createBuffer({ size: m.ch * H * W * 2, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST })
+    const input = ort.Tensor.fromGpuBuffer(buf, { dataType: 'float16', dims: [1, m.ch, H, W] })
+    const run = async () => { const o = await session.run({ input }); await device.queue.onSubmittedWorkDone(); o.output.dispose() }
+    for (let i = 0; i < 5; i++) await run()
+    const t = []
+    for (let i = 0; i < N; i++) { const s = performance.now(); await run(); t.push(performance.now() - s) }
+    rows.push({ name: m.name, ch: m.ch, kMACs: +(m.macsPerPx / 1000).toFixed(1), p50: +pct(t, 0.5).toFixed(1), p95: +pct(t, 0.95).toFixed(1) })
+    await session.release(); buf.destroy()
+  } catch (e) { rows.push({ name: m.name, error: String(e?.message ?? e).slice(0, 120) }) }
+  out.textContent = JSON.stringify(rows, null, 1)
+}
+window.__sweep = rows
+</script>

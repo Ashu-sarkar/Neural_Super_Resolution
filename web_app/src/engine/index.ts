@@ -11,6 +11,13 @@ export type {
 } from './AdaptiveController'
 export { BandwidthEstimator, DELIVERY_TIERS } from './BandwidthEstimator'
 export type { BandwidthSnapshot, DeliveryTier } from './BandwidthEstimator'
+export { BenchmarkProfiler } from './BenchmarkProfiler'
+export type {
+  ActiveBackendLabel,
+  BenchmarkTestReport,
+  MetricSummary,
+  TelemetrySample,
+} from './BenchmarkProfiler'
 export { ContentAnalyzer } from './ContentAnalyzer'
 export type { ContentAnalyzerOptions, ContentStats } from './ContentAnalyzer'
 export { FrameBufferPool } from './FrameBufferPool'

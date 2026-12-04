@@ -56,6 +56,8 @@ export function VideoPlayer({
     })
 
     coordinatorRef.current = coordinator
+    // Telemetry lives in the coordinator rAF tick (outside React) so this
+    // effect never adds per-frame work; start() opens the profiler session.
     coordinator.start()
     void video.play().catch(() => setPlaybackBlocked(true))
 
@@ -205,9 +207,9 @@ function outputLabel(mode: UpscaleMode, adaptive: AdaptiveSnapshot): string {
   if (mode === 'bicubic') return 'Bicubic ×2'
   switch (adaptive.mode) {
     case 'full-neural':
-      return 'FSRCNN ×2'
+      return 'FastSR ×2'
     case 'frame-skip':
-      return 'FSRCNN ×2 · frame skipping'
+      return 'FastSR ×2 · frame skipping'
     case 'canvas-fallback':
       return 'Canvas fallback ×2'
   }

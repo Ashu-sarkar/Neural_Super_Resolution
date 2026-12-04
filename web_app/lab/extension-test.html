@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Extension content script test</title>
+<body style="margin:0;background:#111">
+<video src="/local/sample_480p.mp4" muted loop autoplay playsinline style="width:854px;height:480px"></video>
+<script>
+// Inject the built content script the way an extension would, minus the isolation.
+fetch('./content.test.js').then((r) => r.text()).then((code) => { const s = document.createElement('script'); s.textContent = code; document.body.append(s) })
+</script>

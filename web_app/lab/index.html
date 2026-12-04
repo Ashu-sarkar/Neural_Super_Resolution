@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SR variant lab</title>
+<body style="font:12px monospace;background:#111;color:#ddd">
+<pre id="out">Dev only. ?mode=verify | speed | sustain</pre>
+<canvas id="view" width="1708" height="960" style="width:854px"></canvas>
+<script type="module">
+import { SRRunner } from './sr-runner.js'
+import { openDevice, testPattern, outputTarget, timeFrames, sustain } from './bench-core.js'
+const ort = await import('/node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs')
+ort.env.wasm.wasmPaths = '/ort/'
+
+const q = new URLSearchParams(location.search)
+const mode = q.get('mode') ?? 'verify'
+const models = await (await fetch('./data/models.json')).json()
+const names = q.get('models')?.split(',') ?? Object.keys(models)
+const out = document.getElementById('out')
+const show = (v) => { out.textContent = JSON.stringify(v, null, 1); window.__lab = v }
+window.__lab = 'running'
+const bytes = async (p) => new Uint8Array(await (await fetch(p)).arrayBuffer())
+
+// ORT creates the device first so both runtimes share one queue.
+const probe = await ort.InferenceSession.create('/models/sweep/lab_y_c8.onnx', { executionProviders: ['webgpu'] })
+const device = await ort.env.webgpu.device
+const errors = []
+device.onuncapturederror = (e) => errors.push(e.error.message.slice(0, 300))
+
+const W = 854, H = 480
+const rgbaTexture = (rgb) => {
+  const data = new Uint8Array(W * H * 4)
+  for (let i = 0; i < W * H; i++) data.set([rgb[3 * i], rgb[3 * i + 1], rgb[3 * i + 2], 255], 4 * i)
+  const t = device.createTexture({ size: [W, H], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST })
+  device.queue.writeTexture({ texture: t }, data, { bytesPerRow: W * 4 }, [W, H])
+  return t
+}
+const target = outputTarget(device)
+const frameFn = (runner, source) => () => {
+  const enc = device.createCommandEncoder()
+  runner.encode(enc, source, target.createView())
+  device.queue.submit([enc.finish()])
+}
+
+if (mode === 'verify') {
+  const source = rgbaTexture(await bytes('./data/verify_input.bin')).createView()
+  const rows = []
+  for (const name of names) {
+    try {
+      const t0 = performance.now()
+      const runner = await SRRunner.create(device, models[name])
+      const compileMs = Math.round(performance.now() - t0)
+      frameFn(runner, source)()
+      const bytesPerRow = Math.ceil((W * 8) / 256) * 256
+      const buf = device.createBuffer({ size: bytesPerRow * H * 2, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ })
+      const enc = device.createCommandEncoder()
+      enc.copyTextureToBuffer({ texture: target }, { buffer: buf, bytesPerRow }, [W * 2, H * 2])
+      device.queue.submit([enc.finish()])
+      await buf.mapAsync(GPUMapMode.READ)
+      const got = new Uint8Array(buf.getMappedRange())
+      const want = await bytes(`./data/verify_${name}.bin`)
+      let max = 0, sum = 0, over1 = 0, n = 0
+      for (let y = 16; y < H * 2 - 16; y++) for (let x = 16; x < W * 2 - 16; x++) for (let c = 0; c < 3; c++) {
+        const d = Math.abs(got[y * bytesPerRow + x * 4 + c] - want[(y * W * 2 + x) * 3 + c])
+        max = Math.max(max, d); sum += d; n++; if (d > 1) over1++
+      }
+      rows.push({ name, maxDiff: max, meanDiff: +(sum / n).toFixed(3), pctOver1: +((100 * over1) / n).toFixed(3), compileMs })
+      buf.destroy(); runner.destroy()
+    } catch (e) { rows.push({ name, error: String(e.message ?? e).slice(0, 300) }) }
+    show({ rows, errors })
+  }
+  show({ done: true, rows, errors })
+}
+
+if (mode === 'speed') {
+  const source = testPattern(device).createView()
+  const rows = Object.fromEntries(names.map((n) => [n, { custom: [], ort: [] }]))
+  const rounds = +(q.get('rounds') ?? 3)
+  for (let round = 0; round < rounds; round++) {
+    for (const name of round % 2 ? [...names].reverse() : names) {
+      const runner = await SRRunner.create(device, models[name])
+      rows[name].custom.push(await timeFrames(device, frameFn(runner, source), { count: 40 }))
+      runner.destroy()
+      const session = await ort.InferenceSession.create(`/models/sweep/lab_${name}.onnx`, { executionProviders: ['webgpu'], preferredOutputLocation: 'gpu-buffer', graphOptimizationLevel: 'all' })
+      const cin = models[name].cin
+      const buf = device.createBuffer({ size: cin * W * H * 2, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST })
+      const input = ort.Tensor.fromGpuBuffer(buf, { dataType: 'float16', dims: [1, cin, H, W] })
+      let last
+      rows[name].ort.push(await timeFrames(device, async () => { last?.dispose(); last = (await session.run({ input })).output }, { count: 40 }))
+      last.dispose(); await session.release(); buf.destroy()
+      show({ round, rows, errors })
+    }
+  }
+  show({ done: true, rows, errors, visibility: document.visibilityState })
+}
+
+if (mode === 'sustain') {
+  const source = testPattern(device).createView()
+  const runner = await SRRunner.create(device, models[names[0]])
+  const result = await sustain(device, frameFn(runner, source), +(q.get('seconds') ?? 180), (s) => { out.textContent = `${names[0]} ${s.toFixed(0)} s` })
+  show({ done: true, name: names[0], ...result, errors })
+}
+</script>
+</body>
