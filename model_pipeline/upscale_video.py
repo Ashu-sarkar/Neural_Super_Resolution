@@ -57,16 +57,13 @@ def require_program(name: str) -> str:
 
 def find_default_test_video() -> Path:
     extensions = {".avi", ".m4v", ".mkv", ".mov", ".mp4", ".webm"}
-    videos = sorted(
-        path
-        for path in DEFAULT_TEST_DIR.rglob("*")
-        if path.is_file() and path.suffix.lower() in extensions
-    ) if DEFAULT_TEST_DIR.exists() else []
+    videos = (
+        sorted(path for path in DEFAULT_TEST_DIR.rglob("*") if path.is_file() and path.suffix.lower() in extensions)
+        if DEFAULT_TEST_DIR.exists()
+        else []
+    )
     if len(videos) != 1:
-        raise ValueError(
-            "Pass an input path, or place exactly one video in "
-            f"{DEFAULT_TEST_DIR.resolve()}."
-        )
+        raise ValueError(f"Pass an input path, or place exactly one video in {DEFAULT_TEST_DIR.resolve()}.")
     return videos[0]
 
 
@@ -99,12 +96,8 @@ def probe_video(ffprobe: str, video_path: Path) -> tuple[int, int, Fraction]:
 
 def load_model(checkpoint_path: Path, device: torch.device) -> FSRCNN:
     if not checkpoint_path.exists():
-        raise FileNotFoundError(
-            f"Checkpoint not found: {checkpoint_path.resolve()}. Train the model first."
-        )
-    checkpoint: Any = torch.load(
-        checkpoint_path, map_location=device, weights_only=True
-    )
+        raise FileNotFoundError(f"Checkpoint not found: {checkpoint_path.resolve()}. Train the model first.")
+    checkpoint: Any = torch.load(checkpoint_path, map_location=device, weights_only=True)
     if not isinstance(checkpoint, dict) or "model_state_dict" not in checkpoint:
         raise ValueError("Expected a training checkpoint containing model_state_dict.")
     model = FSRCNN(**checkpoint.get("model_config", {}))
@@ -133,10 +126,7 @@ def main() -> None:
     if args.max_frames is not None and args.max_frames < 1:
         raise ValueError("--max-frames must be positive.")
 
-    output_path = (
-        args.output
-        or DEFAULT_OUTPUT_DIR / f"{input_path.stem}_fsrcnn_x2.mp4"
-    ).resolve()
+    output_path = (args.output or DEFAULT_OUTPUT_DIR / f"{input_path.stem}_fsrcnn_x2.mp4").resolve()
     if output_path == input_path:
         raise ValueError("Input and output paths must be different.")
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -222,9 +212,7 @@ def main() -> None:
                 if len(raw_frame) != frame_bytes:
                     raise RuntimeError("Decoder returned a truncated video frame.")
 
-                rgb = np.frombuffer(raw_frame, dtype=np.uint8).reshape(
-                    height, width, 3
-                )
+                rgb = np.frombuffer(raw_frame, dtype=np.uint8).reshape(height, width, 3)
                 tensor = (
                     torch.from_numpy(rgb.copy())
                     .permute(2, 0, 1)
@@ -234,13 +222,7 @@ def main() -> None:
                 )
                 prediction = model(tensor).clamp_(0.0, 1.0)
                 output_rgb = (
-                    prediction.squeeze(0)
-                    .mul_(255.0)
-                    .round_()
-                    .to(dtype=torch.uint8)
-                    .permute(1, 2, 0)
-                    .cpu()
-                    .numpy()
+                    prediction.squeeze(0).mul_(255.0).round_().to(dtype=torch.uint8).permute(1, 2, 0).cpu().numpy()
                 )
                 encoder.stdin.write(output_rgb.tobytes())
                 frame_count += 1
@@ -258,9 +240,7 @@ def main() -> None:
     decoder_code = decoder.wait()
     encoder_code = encoder.wait()
     if (decoder_code and not stopped_early) or encoder_code:
-        raise RuntimeError(
-            f"ffmpeg failed (decoder={decoder_code}, encoder={encoder_code})."
-        )
+        raise RuntimeError(f"ffmpeg failed (decoder={decoder_code}, encoder={encoder_code}).")
     print(f"Saved {frame_count} upscaled frames to {output_path}")
 
 

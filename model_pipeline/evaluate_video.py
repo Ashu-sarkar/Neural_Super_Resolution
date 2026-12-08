@@ -85,9 +85,7 @@ def main() -> None:
                 if len(raw_frame) != frame_bytes:
                     raise RuntimeError("Decoder returned a truncated frame.")
 
-                rgb = np.frombuffer(raw_frame, dtype=np.uint8).reshape(
-                    height, width, 3
-                )
+                rgb = np.frombuffer(raw_frame, dtype=np.uint8).reshape(height, width, 3)
                 target = (
                     torch.from_numpy(rgb.copy())
                     .permute(2, 0, 1)

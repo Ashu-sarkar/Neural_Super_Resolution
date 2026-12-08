@@ -5,26 +5,39 @@ and web_app/public/models/sweep/lab_*.onnx (for the ONNX Runtime comparison).
 
 usage: evaluate_export.py <dir containing deskclip/hr_1708.mkv>
 """
+
 from __future__ import annotations
 
-import json, math, sys
+import json
+import math
+import sys
 from pathlib import Path
 
 import numpy as np
 import onnx
 import torch
-from onnx import TensorProto as T, helper as h, numpy_helper as nh
+from onnx import TensorProto as T
+from onnx import helper as h
+from onnx import numpy_helper as nh
 from torch.nn import functional as F
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
-import benchmark_quality as bq
 from variants import VARIANTS, Chain, luma, upscale_rgb
+
+import benchmark_quality as bq
 
 ROOT = HERE.parent.parent
 DATA, SWEEP = ROOT / "web_app/lab/data", ROOT / "web_app/public/models/sweep"
-tensor = lambda f: torch.from_numpy(f.copy()).permute(2, 0, 1)[None].float().div(255)
-quant = lambda x: (x.clamp(0, 1) * 255).round() / 255
+
+
+def tensor(frame: np.ndarray) -> torch.Tensor:
+    return torch.from_numpy(frame.copy()).permute(2, 0, 1)[None].float().div(255)
+
+
+def quant(x: torch.Tensor) -> torch.Tensor:
+    """Round to 8-bit levels, as the browser output is."""
+    return (x.clamp(0, 1) * 255).round() / 255
 
 
 def bicubic(x):
@@ -66,8 +79,11 @@ def export_onnx(model, path):
     x, layers = "input", model.plain_layers()
     for i, (w, b) in enumerate(layers):
         k = w.shape[-1]
-        nodes.append(h.make_node("Conv", [x, const(w.numpy()), const(b.numpy())], [f"c{i}"],
-                                 pads=[k // 2] * 4, kernel_shape=[k, k]))
+        nodes.append(
+            h.make_node(
+                "Conv", [x, const(w.numpy()), const(b.numpy())], [f"c{i}"], pads=[k // 2] * 4, kernel_shape=[k, k]
+            )
+        )
         x = f"c{i}"
         if i < len(layers) - 1:
             nodes.append(h.make_node("Relu", [x], [f"r{i}"]))
@@ -77,9 +93,13 @@ def export_onnx(model, path):
         skip[c * 4 : c * 4 + 4, c] = 1
     nodes.append(h.make_node("Conv", ["input", const(skip)], ["skip"], kernel_shape=[1, 1]))
     nodes.append(h.make_node("Add", [x, "skip"], ["output"]))
-    graph = h.make_graph(nodes, "sr",
+    graph = h.make_graph(
+        nodes,
+        "sr",
         [h.make_tensor_value_info("input", T.FLOAT16, [1, cin, 480, 854])],
-        [h.make_tensor_value_info("output", T.FLOAT16, [1, cin * 4, 480, 854])], inits)
+        [h.make_tensor_value_info("output", T.FLOAT16, [1, cin * 4, 480, 854])],
+        inits,
+    )
     proto = h.make_model(graph, opset_imports=[h.make_opsetid("", 14)])
     proto.ir_version = 7
     onnx.checker.check_model(proto)
@@ -91,17 +111,21 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     SWEEP.mkdir(parents=True, exist_ok=True)
     window = bq.gaussian_window(torch.device("cpu"))
-    down = lambda hr: F.interpolate(hr, scale_factor=0.5, mode="bicubic", align_corners=False, antialias=True)
+
+    def down(hr):
+        return F.interpolate(hr, scale_factor=0.5, mode="bicubic", align_corners=False, antialias=True)
 
     sets = {}
-    for label, path in (("waterfall (unseen)", ROOT / "data/videos/test"),
-                        ("animation", ROOT / "data/videos/test_extra")):
+    for label, path in (
+        ("waterfall (unseen)", ROOT / "data/videos/test"),
+        ("animation", ROOT / "data/videos/test_extra"),
+    ):
         frames = [tensor(f) for f in bq.read_frames(bq.expand_videos([path])[0], 12)]
         sets[label] = [(down(f), f) for f in frames]
     hr = [tensor(f) for f in bq.read_frames(scratch / "deskclip/hr_1708.mkv", 12)]
     lr = [tensor(f) for f in bq.read_frames(ROOT / "web_app/public/local/sample_480p.mp4", 12)]
     sets["your clip, clean"] = [(down(f), f) for f in hr]
-    sets["your clip, H.264 480p"] = list(zip(lr, hr))
+    sets["your clip, H.264 480p"] = list(zip(lr, hr, strict=True))
 
     methods = {"bicubic": (bicubic, 0), "bicubic+sharpen": (sharpen, 0)}
     models = {name: load(name) for name in VARIANTS}
@@ -117,10 +141,19 @@ def main():
         exported = {}
         frame = lr[6]
         for name, m in models.items():
-            exported[name] = {"cin": m.cin, "layers": [
-                {"cin": w.shape[1], "cout": w.shape[0], "k": w.shape[-1],
-                 "w": [round(v, 6) for v in w.flatten().tolist()], "b": [round(v, 6) for v in b.tolist()]}
-                for w, b in m.plain_layers()]}
+            exported[name] = {
+                "cin": m.cin,
+                "layers": [
+                    {
+                        "cin": w.shape[1],
+                        "cout": w.shape[0],
+                        "k": w.shape[-1],
+                        "w": [round(v, 6) for v in w.flatten().tolist()],
+                        "b": [round(v, 6) for v in b.tolist()],
+                    }
+                    for w, b in m.plain_layers()
+                ],
+            }
             export_onnx(m, SWEEP / f"lab_{name}.onnx")
             # Reference output with the browser runner's chroma path (bilinear).
             if m.cin == 3:

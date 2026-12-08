@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 import torch
@@ -20,9 +20,7 @@ def find_images(root: str | Path) -> list[Path]:
     root = Path(root)
     if not root.exists():
         return []
-    return sorted(
-        path for path in root.rglob("*") if path.suffix.lower() in IMAGE_EXTENSIONS
-    )
+    return sorted(path for path in root.rglob("*") if path.suffix.lower() in IMAGE_EXTENSIONS)
 
 
 class SuperResolutionDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
@@ -54,11 +52,7 @@ class SuperResolutionDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         self.train = train
         self.scale = scale
         self.patches_per_image = patches_per_image
-        self.image_paths = (
-            [Path(path) for path in image_paths]
-            if image_paths is not None
-            else find_images(self.root)
-        )
+        self.image_paths = [Path(path) for path in image_paths] if image_paths is not None else find_images(self.root)
         if not self.image_paths:
             raise FileNotFoundError(f"No supported images found in {self.root.resolve()}")
 
@@ -81,9 +75,7 @@ class SuperResolutionDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         else:
             left = (width - self.patch_size) // 2
             top = (height - self.patch_size) // 2
-        return image.crop(
-            (left, top, left + self.patch_size, top + self.patch_size)
-        )
+        return image.crop((left, top, left + self.patch_size, top + self.patch_size))
 
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         image_index = index % len(self.image_paths)
@@ -127,9 +119,7 @@ def generate_sample_dataset(
         blue = 0.5 + 0.25 * np.sin(12.0 * x + index) * np.cos(10.0 * y)
         image_array = np.stack((red, green, blue), axis=-1)
         noise = rng.normal(0.0, 0.015, image_array.shape)
-        image_array = np.clip((image_array + noise) * 255.0, 0, 255).astype(
-            np.uint8
-        )
+        image_array = np.clip((image_array + noise) * 255.0, 0, 255).astype(np.uint8)
         image = Image.fromarray(image_array, mode="RGB")
 
         draw = ImageDraw.Draw(image)
@@ -158,9 +148,7 @@ def extract_video_frames(
     try:
         import cv2
     except ImportError as error:
-        raise ImportError(
-            "Video extraction requires optional dependency opencv-python."
-        ) from error
+        raise ImportError("Video extraction requires optional dependency opencv-python.") from error
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

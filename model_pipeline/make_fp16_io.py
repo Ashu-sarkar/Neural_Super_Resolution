@@ -40,12 +40,8 @@ def strip_boundary_casts(model: onnx.ModelProto) -> onnx.ModelProto:
     input_name = graph.input[0].name
     output_name = graph.output[0].name
 
-    input_cast = next(
-        (n for n in graph.node if n.op_type == "Cast" and n.input[0] == input_name), None
-    )
-    output_cast = next(
-        (n for n in graph.node if n.op_type == "Cast" and n.output[0] == output_name), None
-    )
+    input_cast = next((n for n in graph.node if n.op_type == "Cast" and n.input[0] == input_name), None)
+    output_cast = next((n for n in graph.node if n.op_type == "Cast" and n.output[0] == output_name), None)
     if input_cast is None or output_cast is None:
         raise RuntimeError("Boundary Cast nodes not found; is this already FP16-IO?")
 
@@ -91,7 +87,7 @@ def main() -> None:
     y_new = new.run(None, {"input": x32.astype(np.float16)})[0].astype(np.float32)
     err = float(np.max(np.abs(y_ref - y_new)))
     print(f"Saved FP16-IO model: {args.output}")
-    print(f"Max abs diff vs FP32-IO model: {err:.3e} (8-bit pixel step is {1/255:.3e})")
+    print(f"Max abs diff vs FP32-IO model: {err:.3e} (8-bit pixel step is {1 / 255:.3e})")
 
 
 if __name__ == "__main__":

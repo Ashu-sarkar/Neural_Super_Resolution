@@ -26,10 +26,7 @@ class FSRCNN(nn.Module):
         if scale != 2:
             raise ValueError("This lightweight configuration currently supports scale=2.")
         if deconv_kernel_size != 5:
-            raise ValueError(
-                "kernel_size=5 is required for exact 2x output with padding=2 "
-                "and output_padding=1."
-            )
+            raise ValueError("kernel_size=5 is required for exact 2x output with padding=2 and output_padding=1.")
 
         self.config = {
             "scale": scale,
@@ -84,8 +81,7 @@ class FSRCNN(nn.Module):
                 nn.init.normal_(
                     module.weight,
                     mean=0.0,
-                    std=(2.0 / (module.out_channels * module.kernel_size[0] ** 2))
-                    ** 0.5,
+                    std=(2.0 / (module.out_channels * module.kernel_size[0] ** 2)) ** 0.5,
                 )
                 if module.bias is not None:
                     nn.init.zeros_(module.bias)

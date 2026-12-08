@@ -6,6 +6,7 @@ RGB; ``cin=1`` works on luma only (chroma is upscaled conventionally).
 ``rep=True`` trains each conv as a multi-branch block (RepVGG / ECBSR style)
 that ``merged()`` collapses into one plain conv for inference.
 """
+
 from __future__ import annotations
 
 import torch
@@ -74,7 +75,7 @@ class Chain(nn.Module):
                 if m.bias is not None:
                     nn.init.zeros_(m.bias)
         tail = self.layers[-1]
-        for m in ([tail.conv3, tail.conv1, tail.edge] if isinstance(tail, RepConv) else [tail]):
+        for m in [tail.conv3, tail.conv1, tail.edge] if isinstance(tail, RepConv) else [tail]:
             nn.init.normal_(m.weight, std=1e-3)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
