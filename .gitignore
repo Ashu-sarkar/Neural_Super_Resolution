@@ -22,3 +22,21 @@ web_app/public/sample_480p.mp4
 
 # Unused Vite starter image
 web_app/src/assets/hero.png
+
+# Prepared HR/LR training and test pairs (model_pipeline/mobile/prepare_pairs.py)
+data/pairs/
+
+# Lecture evaluation: per-frame OCR text of third-party footage (regenerate with lecture_eval.py)
+model_pipeline/mobile/runs/lecture_eval.json
+model_pipeline/mobile/runs/lecture_train_pairs.log
+
+# Images and write-ups containing NPTEL frames (CC BY-NC-SA) or personal drafts: keep local
+reports/lecture_crops.png
+reports/lecture_model_crops.png
+reports/showcase/
+
+# Python and OS clutter
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

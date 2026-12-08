@@ -1,0 +1,28 @@
+upscaled 106104227_03
+upscaled 106104227_07
+upscaled 106105847_03
+upscaled 106105847_07
+upscaled 111106131_03
+upscaled 111106131_07
+upscaled 111107108_03
+upscaled 111107108_07
+upscaled 113108632_03
+upscaled 113108632_07
+upscaled 115106119_03
+upscaled 115106119_07
+upscaled 115107121_03
+upscaled 115107121_07
+
+input  model              PSNR    SSIM  CER %  (CER over 108 frames with text)
+clean  bicubic           31.46  0.9784  14.21
+clean  rgb_d56           33.64  0.9851  14.36
+clean  rgb_d56_reds      34.81  0.9868  14.26
+clean  rgb_d56_lecture   35.92  0.9900  12.29
+H.264  bicubic           31.04  0.9747  15.68
+H.264  rgb_d56           32.92  0.9800  14.61
+H.264  rgb_d56_reds      33.93  0.9832  16.23
+H.264  rgb_d56_lecture   34.88  0.9853  13.69
+AV1    bicubic           31.16  0.9759  14.79
+AV1    rgb_d56           33.16  0.9821  15.08
+AV1    rgb_d56_reds      34.20  0.9847  15.03
+AV1    rgb_d56_lecture   35.25  0.9871  13.00

@@ -1,0 +1,24 @@
+akiyo           clean        bicubic 31.76/0.9536  rgb_d56 33.29/0.9623  rgb_d56_mixed 34.68/0.9700  rgb_d56_reds 34.20/0.9705
+akiyo           H.264 crf28  bicubic 29.87/0.9176  rgb_d56 30.32/0.9184  rgb_d56_mixed 31.41/0.9294  rgb_d56_reds 30.83/0.9304
+big_buck_bunny  clean        bicubic 29.00/0.8367  rgb_d56 29.48/0.8698  rgb_d56_mixed 29.49/0.8630  rgb_d56_reds 29.52/0.8656
+big_buck_bunny  H.264 crf28  bicubic 25.95/0.6674  rgb_d56 26.00/0.6731  rgb_d56_mixed 26.02/0.6720  rgb_d56_reds 26.03/0.6723
+bus             clean        bicubic 24.35/0.8232  rgb_d56 25.80/0.8774  rgb_d56_mixed 26.34/0.8839  rgb_d56_reds 26.30/0.8845
+bus             H.264 crf28  bicubic 22.38/0.6749  rgb_d56 22.97/0.7041  rgb_d56_mixed 23.20/0.7144  rgb_d56_reds 23.19/0.7142
+football        clean        bicubic 36.11/0.9483  rgb_d56 36.47/0.9556  rgb_d56_mixed 36.75/0.9542  rgb_d56_reds 36.34/0.9531
+football        H.264 crf28  bicubic 29.70/0.8087  rgb_d56 29.51/0.8014  rgb_d56_mixed 29.72/0.8066  rgb_d56_reds 29.62/0.8060
+reds_000        clean        bicubic 26.89/0.8504  rgb_d56 27.78/0.8835  rgb_d56_mixed 27.79/0.8808  rgb_d56_reds 28.00/0.8842
+reds_000        H.264 crf28  bicubic 23.68/0.7046  rgb_d56 23.78/0.7098  rgb_d56_mixed 23.85/0.7143  rgb_d56_reds 23.90/0.7165
+reds_005        clean        bicubic 28.09/0.8690  rgb_d56 29.25/0.9000  rgb_d56_mixed 29.50/0.9005  rgb_d56_reds 29.75/0.9041
+reds_005        H.264 crf28  bicubic 25.43/0.7547  rgb_d56 25.73/0.7658  rgb_d56_mixed 25.91/0.7723  rgb_d56_reds 25.97/0.7746
+reds_010        clean        bicubic 30.96/0.9058  rgb_d56 32.17/0.9293  rgb_d56_mixed 32.39/0.9277  rgb_d56_reds 32.77/0.9306
+reds_010        H.264 crf28  bicubic 27.23/0.7731  rgb_d56 27.36/0.7755  rgb_d56_mixed 27.56/0.7831  rgb_d56_reds 27.63/0.7843
+reds_015        clean        bicubic 25.46/0.8304  rgb_d56 26.15/0.8684  rgb_d56_mixed 26.16/0.8652  rgb_d56_reds 26.35/0.8695
+reds_015        H.264 crf28  bicubic 22.15/0.7072  rgb_d56 22.28/0.7204  rgb_d56_mixed 22.40/0.7236  rgb_d56_reds 22.38/0.7260
+reds_020        clean        bicubic 28.19/0.8667  rgb_d56 29.05/0.8984  rgb_d56_mixed 28.91/0.8933  rgb_d56_reds 29.07/0.8958
+reds_020        H.264 crf28  bicubic 25.02/0.7360  rgb_d56 25.13/0.7436  rgb_d56_mixed 25.16/0.7451  rgb_d56_reds 25.19/0.7463
+reds_025        clean        bicubic 31.21/0.8950  rgb_d56 32.09/0.9183  rgb_d56_mixed 31.95/0.9129  rgb_d56_reds 32.13/0.9155
+reds_025        H.264 crf28  bicubic 27.17/0.7583  rgb_d56 27.12/0.7570  rgb_d56_mixed 27.19/0.7602  rgb_d56_reds 27.21/0.7614
+sipi_falls      clean        bicubic 28.34/0.8643  rgb_d56 29.36/0.9016  rgb_d56_mixed 29.24/0.8930  rgb_d56_reds 29.32/0.8976
+sipi_falls      H.264 crf28  bicubic 25.98/0.7565  rgb_d56 26.21/0.7722  rgb_d56_mixed 26.21/0.7680  rgb_d56_reds 26.22/0.7705
+thetestdata     clean        bicubic 38.70/0.9867  rgb_d56 39.89/0.9878  rgb_d56_mixed 40.94/0.9887  rgb_d56_reds 40.60/0.9890
+thetestdata     H.264 crf28  bicubic 32.89/0.9557  rgb_d56 32.81/0.9517  rgb_d56_mixed 33.17/0.9548  rgb_d56_reds 33.05/0.9556

@@ -1,0 +1,14 @@
+akiyo           train  60 frames  HR 352x288  LR 176x144
+akiyo           val     6 frames  HR 352x288  LR 176x144
+akiyo           test   10 frames  HR 352x288  LR 176x144
+bus             train  60 frames  HR 352x288  LR 176x144
+bus             val     6 frames  HR 352x288  LR 176x144
+bus             test   10 frames  HR 352x288  LR 176x144
+football        train  60 frames  HR 720x484  LR 360x242
+football        val     6 frames  HR 720x484  LR 360x242
+football        test   10 frames  HR 720x484  LR 360x242
+godachinmalki   train  60 frames  HR 960x540  LR 480x270
+racehorse       train  60 frames  HR 960x540  LR 480x270
+sipi_falls      test   10 frames  HR 848x480  LR 424x240
+big_buck_bunny  test   10 frames  HR 960x540  LR 480x270
+thetestdata     test   10 frames  HR 852x480  LR 426x240

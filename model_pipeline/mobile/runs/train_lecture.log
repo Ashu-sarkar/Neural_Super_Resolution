@@ -1,0 +1,15 @@
+train: 120 clips from 40 courses; val: 15 clips from courses ['102103093', '103104151', '107106080', '112107208', '115105537']
+rgb_d56_lecture iter 0 val 31.02 (random init)
+rgb_d56_lecture iter 2000 val 35.35 best 35.35 67s
+rgb_d56_lecture iter 4000 val 35.50 best 35.50 133s
+rgb_d56_lecture iter 6000 val 35.50 best 35.50 198s
+rgb_d56_lecture iter 8000 val 35.71 best 35.71 263s
+rgb_d56_lecture iter 10000 val 35.73 best 35.73 328s
+rgb_d56_lecture iter 12000 val 35.78 best 35.78 393s
+rgb_d56_lecture iter 14000 val 35.76 best 35.78 458s
+rgb_d56_lecture iter 16000 val 35.84 best 35.84 523s
+rgb_d56_lecture iter 18000 val 35.85 best 35.85 589s
+rgb_d56_lecture iter 20000 val 35.86 best 35.86 656s
+rgb_d56_lecture iter 22000 val 35.87 best 35.87 722s
+rgb_d56_lecture iter 24000 val 35.86 best 35.87 788s
+rgb_d56_lecture iter 26000 val 35.86 best 35.87 854s
