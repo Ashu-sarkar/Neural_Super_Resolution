@@ -23,8 +23,8 @@ import argparse
 import json
 import math
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 import torch
@@ -67,9 +67,23 @@ def read_frames(path: Path, count: int) -> list[np.ndarray]:
     width, height, _ = probe_video(require_program("ffprobe"), path)
     width, height = width - width % 2, height - height % 2
     proc = subprocess.run(
-        [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(path),
-         "-vf", f"crop={width}:{height}:0:0", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
-        check=True, capture_output=True,
+        [
+            ffmpeg,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            str(path),
+            "-vf",
+            f"crop={width}:{height}:0:0",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "pipe:1",
+        ],
+        check=True,
+        capture_output=True,
     )
     frame_bytes = width * height * 3
     total = len(proc.stdout) // frame_bytes
@@ -116,9 +130,7 @@ def onnx_upscaler(path: Path) -> Upscaler:
     dtype = np.float16 if meta.type == "tensor(float16)" else np.float32
 
     def run(lr: torch.Tensor) -> torch.Tensor:
-        out = torch.from_numpy(
-            session.run(None, {meta.name: lr.cpu().numpy().astype(dtype)})[0].astype(np.float32)
-        )
+        out = torch.from_numpy(session.run(None, {meta.name: lr.cpu().numpy().astype(dtype)})[0].astype(np.float32))
         if out.shape[1] == lr.shape[1] * 4:  # --gpu-subpixel export: shuffle like the shader
             out = F.pixel_shuffle(out, 2)
         return out.to(lr.device)

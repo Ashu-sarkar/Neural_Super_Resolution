@@ -1,0 +1,11 @@
+train clips ['akiyo', 'bus', 'football', 'godachinmalki', 'racehorse']; val clips ['akiyo', 'bus', 'football']
+rgb_d56_mixed iter 2000 val 29.67 best 29.67 62s
+rgb_d56_mixed iter 4000 val 29.77 best 29.77 122s
+rgb_d56_mixed iter 6000 val 29.83 best 29.83 183s
+rgb_d56_mixed iter 8000 val 29.89 best 29.89 253s
+rgb_d56_mixed iter 10000 val 29.97 best 29.97 326s
+rgb_d56_mixed iter 12000 val 30.00 best 30.00 399s
+rgb_d56_mixed iter 14000 val 30.08 best 30.08 471s
+rgb_d56_mixed iter 16000 val 30.07 best 30.08 543s
+rgb_d56_mixed iter 18000 val 30.09 best 30.09 616s
+rgb_d56_mixed iter 20000 val 30.08 best 30.09 690s

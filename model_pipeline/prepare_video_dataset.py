@@ -41,11 +41,7 @@ def parse_args() -> argparse.Namespace:
 def find_videos(root: Path) -> list[Path]:
     if not root.exists():
         return []
-    return sorted(
-        path
-        for path in root.rglob("*")
-        if path.is_file() and path.suffix.lower() in VIDEO_EXTENSIONS
-    )
+    return sorted(path for path in root.rglob("*") if path.is_file() and path.suffix.lower() in VIDEO_EXTENSIONS)
 
 
 def require_ffmpeg() -> str:
@@ -88,17 +84,14 @@ def main() -> None:
 
     videos = find_videos(args.video_dir)
     if not videos:
-        raise FileNotFoundError(
-            f"No training videos found below {args.video_dir.resolve()}."
-        )
+        raise FileNotFoundError(f"No training videos found below {args.video_dir.resolve()}.")
 
     train_dir = args.output_dir / "train"
     val_dir = args.output_dir / "val"
     if args.output_dir.exists():
         if not args.overwrite and (train_dir.exists() or val_dir.exists()):
             raise FileExistsError(
-                f"{args.output_dir.resolve()} already contains frames; "
-                "pass --overwrite to rebuild it."
+                f"{args.output_dir.resolve()} already contains frames; pass --overwrite to rebuild it."
             )
         if args.overwrite:
             shutil.rmtree(args.output_dir)
@@ -119,9 +112,7 @@ def main() -> None:
                 args.sample_fps,
             )
             if len(frames) < 2:
-                raise ValueError(
-                    f"{video_path.name} produced fewer than two sampled frames."
-                )
+                raise ValueError(f"{video_path.name} produced fewer than two sampled frames.")
 
             # Reserve the temporal tail instead of randomly mixing adjacent
             # frames across train/validation, which would inflate validation PSNR.
@@ -135,9 +126,7 @@ def main() -> None:
                     train_count += 1
                 else:
                     val_count += 1
-            print(
-                f"{video_path.name}: {split_index} train, {val_size} validation frames"
-            )
+            print(f"{video_path.name}: {split_index} train, {val_size} validation frames")
 
     print(f"Dataset ready: {train_count} train and {val_count} validation frames")
     print(f"Train: {train_dir.resolve()}")

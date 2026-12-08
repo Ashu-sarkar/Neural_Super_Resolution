@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# web_app
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Browser side of the project (see the [root README](../README.md) for the overview).
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm run lint    # oxlint
+npm run build   # type-check and production build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## `src/`: demo app
+
+A React UI over a React-free engine (`src/engine/`, exported from `engine/index.ts`):
+
+| Module | Role |
+|---|---|
+| `PipelineCoordinator` | Per-frame loop outside React; at most one frame in flight |
+| `AdaptiveController` | Picks neural, scale-only or cached output from measured latency |
+| `ContentAnalyzer` | Detects static frames so they can be reused |
+| `FrameCapture`, `GpuFrameProcessor`, `FrameBufferPool` | Keep frames GPU-resident in FP16 |
+| `InferenceEngine` | ONNX Runtime Web (WebGPU) session |
+| `BandwidthEstimator`, `BenchmarkProfiler` | Delivery-tier estimate and telemetry |
+
+## `lab/`: WebGPU runner, profiling, extension
+
+| File | Role |
+|---|---|
+| `sr-runner.js` | Dependency-free WebGPU runner; weights compiled into WGSL |
+| `content-ui.js` | Extension UI: finds the video, overlays the upscaled canvas |
+| `build.mjs` | Bundles runner + weights into `../extension/content.js` and `gpu-bench.html` |
+| `index.html` | `?mode=verify \| speed \| sustain`: correctness vs PyTorch and timing |
+| `profile.html` | Per-stage frame profiler and CPU↔GPU data-path tests |
+| `quality.html`, `hw.html` | Quality comparison and hardware report |
+| `extension-test.html` | Runs the built extension on a local page (copy `../extension/content.js` to `lab/content.test.js` first) |
+| `data/models.json` | Weights of every exported model |
+
+Rebuild the extension after exporting a model:
+
+```bash
+node lab/build.mjs rgb_d56_lecture
+```

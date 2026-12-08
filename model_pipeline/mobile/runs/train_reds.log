@@ -1,0 +1,11 @@
+train clips ['akiyo', 'bus', 'football', 'godachinmalki', 'racehorse', 'reds_001', 'reds_002', 'reds_004', 'reds_006', 'reds_007', 'reds_008', 'reds_009', 'reds_011', 'reds_012', 'reds_013', 'reds_014', 'reds_016', 'reds_017', 'reds_019', 'reds_021', 'reds_022', 'reds_023', 'reds_024', 'reds_026', 'reds_027', 'reds_028', 'reds_029']; val clips ['akiyo', 'bus', 'football', 'reds_003', 'reds_018']
+rgb_d56_reds iter 2000 val 28.09 best 28.09 59s
+rgb_d56_reds iter 4000 val 28.16 best 28.16 115s
+rgb_d56_reds iter 6000 val 28.18 best 28.18 172s
+rgb_d56_reds iter 8000 val 28.18 best 28.18 229s
+rgb_d56_reds iter 10000 val 28.19 best 28.19 285s
+rgb_d56_reds iter 12000 val 28.21 best 28.21 342s
+rgb_d56_reds iter 14000 val 28.22 best 28.22 398s
+rgb_d56_reds iter 16000 val 28.24 best 28.24 453s
+rgb_d56_reds iter 18000 val 28.23 best 28.24 509s
+rgb_d56_reds iter 20000 val 28.23 best 28.24 565s

@@ -28,10 +28,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 VIDEO_URL = "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
 # The Google sample bucket currently rejects anonymous downloads. This 1080p
 # Big Buck Bunny clip is the public fallback used when that URL returns 403.
-FALLBACK_VIDEO_URL = (
-    "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/"
-    "Big_Buck_Bunny_1080_10s_20MB.mp4"
-)
+FALLBACK_VIDEO_URL = "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_20MB.mp4"
 HR_SIZE = (1920, 1080)
 LR_SIZE = (854, 480)
 
@@ -211,9 +208,7 @@ def extract_with_opencv(
     try:
         import cv2
     except ImportError as error:
-        raise RuntimeError(
-            "Install ffmpeg, or install opencv-python to extract frames."
-        ) from error
+        raise RuntimeError("Install ffmpeg, or install opencv-python to extract frames.") from error
 
     capture = cv2.VideoCapture(str(video))
     if not capture.isOpened():
@@ -287,20 +282,14 @@ def main() -> None:
 
     download(args.url, args.video)
     try:
-        count = extract_with_ffmpeg(
-            args.video, args.hr_dir, args.lr_dir, args.duration, args.every
-        )
+        count = extract_with_ffmpeg(args.video, args.hr_dir, args.lr_dir, args.duration, args.every)
     except FileNotFoundError:
-        count = extract_with_opencv(
-            args.video, args.hr_dir, args.lr_dir, args.duration, args.every
-        )
+        count = extract_with_opencv(args.video, args.hr_dir, args.lr_dir, args.duration, args.every)
 
     hr_count = len(list(args.hr_dir.glob("frame_*.png")))
     lr_count = len(list(args.lr_dir.glob("frame_*.png")))
     if hr_count == 0 or hr_count != lr_count:
-        raise SystemExit(
-            f"Frame pair mismatch: {hr_count} HR frames and {lr_count} LR frames."
-        )
+        raise SystemExit(f"Frame pair mismatch: {hr_count} HR frames and {lr_count} LR frames.")
 
     web_sample = str(args.web_sample).strip()
     if web_sample:

@@ -1,0 +1,8 @@
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "B", "UP", "I"]
+# Scripts put their own folder on sys.path before importing sibling modules.
+ignore = ["E402"]

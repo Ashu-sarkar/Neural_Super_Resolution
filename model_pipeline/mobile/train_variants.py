@@ -1,7 +1,10 @@
 """Train one or more variants with the same data, loss and schedule."""
+
 from __future__ import annotations
 
-import math, sys, time
+import math
+import sys
+import time
 from pathlib import Path
 
 import torch
@@ -9,9 +12,10 @@ from torch.nn import functional as F
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
+from variants import Chain, luma
+
 from train import DEFAULT_DATA_DIR, DEFAULT_VAL_DATA_DIR, seed_everything, select_device
 from train_fastsr import downscale, load_frames, sample_batch
-from variants import Chain, luma
 
 ITERS = 20000
 

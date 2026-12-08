@@ -55,9 +55,7 @@ def load_model(checkpoint_path: Path) -> torch.nn.Module:
         )
         return FSRCNN()
 
-    checkpoint: Any = torch.load(
-        checkpoint_path, map_location="cpu", weights_only=True
-    )
+    checkpoint: Any = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
         model = build_model(checkpoint.get("model_config"))
         model.load_state_dict(checkpoint["model_state_dict"])
@@ -88,17 +86,13 @@ def export_fp16(module: torch.nn.Module, dummy: torch.Tensor, fp32_path: Path) -
     )
     fp32_model = onnx.load(str(fp32_path))
     onnx.checker.check_model(fp32_model)
-    fp16_model = float16.convert_float_to_float16(
-        fp32_model, keep_io_types=True, disable_shape_infer=False
-    )
+    fp16_model = float16.convert_float_to_float16(fp32_model, keep_io_types=True, disable_shape_infer=False)
     onnx.checker.check_model(fp16_model)
     return fp16_model
 
 
 def run_onnx(model_path: Path, input_array: np.ndarray) -> np.ndarray:
-    session = ort.InferenceSession(
-        str(model_path), providers=["CPUExecutionProvider"]
-    )
+    session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
     return session.run(["output"], {"input": input_array})[0]
 
 
@@ -120,9 +114,7 @@ def main() -> None:
             if not isinstance(model, FastSR):
                 raise ValueError("--gpu-subpixel requires a FastSR checkpoint.")
             sub_path = Path(temp_dir) / "subpixel_fp32.onnx"
-            fp16_io_model = strip_boundary_casts(
-                export_fp16(SubpixelExport(model).eval(), dummy_input, sub_path)
-            )
+            fp16_io_model = strip_boundary_casts(export_fp16(SubpixelExport(model).eval(), dummy_input, sub_path))
         else:
             fp16_io_model = strip_boundary_casts(onnx.load(str(args.output)))
         onnx.checker.check_model(fp16_io_model)
@@ -131,13 +123,13 @@ def main() -> None:
         if args.gpu_subpixel:
             # The browser shader's shuffle must reproduce the full model exactly.
             full = run_onnx(args.output, dummy_input.numpy())
-            session = ort.InferenceSession(
-                str(args.output_fp16_io), providers=["CPUExecutionProvider"]
-            )
+            session = ort.InferenceSession(str(args.output_fp16_io), providers=["CPUExecutionProvider"])
             sub = session.run(None, {"input": dummy_input.numpy().astype(np.float16)})[0]
             shuffled = torch.pixel_shuffle(torch.from_numpy(sub.astype(np.float32)), 2).numpy()
-            print(f"Subpixel FP16-IO output {sub.shape}; shuffle vs full model "
-                  f"max diff {float(np.max(np.abs(shuffled - full))):.3e}")
+            print(
+                f"Subpixel FP16-IO output {sub.shape}; shuffle vs full model "
+                f"max diff {float(np.max(np.abs(shuffled - full))):.3e}"
+            )
 
         input_array = dummy_input.numpy()
         with torch.inference_mode():
@@ -152,9 +144,7 @@ def main() -> None:
 
     expected_shape = (1, 3, 960, 1708)
     if fp16_output.shape != expected_shape:
-        raise RuntimeError(
-            f"Unexpected output shape {fp16_output.shape}; expected {expected_shape}."
-        )
+        raise RuntimeError(f"Unexpected output shape {fp16_output.shape}; expected {expected_shape}.")
     print(f"Saved FP16 ONNX model: {args.output}")
     print(f"Saved FP16-IO ONNX model: {args.output_fp16_io}")
     print(f"Output shape: {fp16_output.shape}")

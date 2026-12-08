@@ -24,15 +24,17 @@ async function start() {
   const video = largestVideo()
   if (!video) return stop('SR: no video found')
   if (video.videoWidth > 960 || video.videoHeight > 540) return stop(`SR: source is already ${video.videoWidth}×${video.videoHeight}`)
-  const adapter = await navigator.gpu?.requestAdapter()
+  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
   if (!adapter) return stop('SR: WebGPU unavailable')
   const device = await adapter.requestDevice()
   const canvas = document.createElement('canvas')
   const { videoWidth: width, videoHeight: height } = video
   canvas.width = width * 2
   canvas.height = height * 2
-  canvas.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483646;object-fit:contain'
-  document.body.append(canvas)
+  // Sit directly on top of the video inside the player, so the player's own
+  // controls and captions stay above it and fullscreen keeps it visible.
+  canvas.style.cssText = `position:absolute;pointer-events:none;object-fit:contain;z-index:${getComputedStyle(video).zIndex === 'auto' ? 0 : getComputedStyle(video).zIndex}`
+  video.after(canvas)
   const context = canvas.getContext('webgpu')
   const format = navigator.gpu.getPreferredCanvasFormat()
   context.configure({ device, format, alphaMode: 'opaque' })
@@ -48,8 +50,10 @@ async function start() {
     video.requestVideoFrameCallback(step)
     if (busy) return
     if (video.videoWidth !== width || video.videoHeight !== height) { stop(); return start() }
-    const box = video.getBoundingClientRect()
-    Object.assign(canvas.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` })
+    if (!canvas.isConnected || canvas.previousSibling !== video) video.after(canvas)
+    Object.assign(canvas.style, {
+      left: `${video.offsetLeft}px`, top: `${video.offsetTop}px`, width: `${video.offsetWidth}px`, height: `${video.offsetHeight}px`,
+    })
     try {
       busy = true
       const t = performance.now()

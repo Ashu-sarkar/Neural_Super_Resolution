@@ -72,9 +72,7 @@ def seed_everything(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def split_paths(
-    paths: list[Path], val_fraction: float, seed: int
-) -> tuple[list[Path], list[Path]]:
+def split_paths(paths: list[Path], val_fraction: float, seed: int) -> tuple[list[Path], list[Path]]:
     if not 0.0 < val_fraction < 1.0:
         raise ValueError("--val-split must be between 0 and 1.")
     if len(paths) < 2:
@@ -122,17 +120,14 @@ def run_epoch(
 def main() -> None:
     args = parse_args()
     if args.epochs < 1 or args.batch_size < 1 or args.patches_per_image < 1:
-        raise ValueError(
-            "--epochs, --batch-size, and --patches-per-image must be positive."
-        )
+        raise ValueError("--epochs, --batch-size, and --patches-per-image must be positive.")
     seed_everything(args.seed)
     device = select_device(args.device)
 
     image_paths = find_images(args.data_dir)
     if not image_paths:
         raise FileNotFoundError(
-            f"No training frames found in {args.data_dir.resolve()}. "
-            "Run prepare_video_dataset.py first."
+            f"No training frames found in {args.data_dir.resolve()}. Run prepare_video_dataset.py first."
         )
     explicit_val_paths = find_images(args.val_data_dir)
     if explicit_val_paths:
@@ -140,13 +135,8 @@ def main() -> None:
         val_paths = explicit_val_paths
         val_root = args.val_data_dir
     else:
-        print(
-            f"No explicit validation frames found in {args.val_data_dir}; "
-            "using a deterministic random split."
-        )
-        train_paths, val_paths = split_paths(
-            image_paths, args.val_split, args.seed
-        )
+        print(f"No explicit validation frames found in {args.val_data_dir}; using a deterministic random split.")
+        train_paths, val_paths = split_paths(image_paths, args.val_split, args.seed)
         val_root = args.data_dir
 
     train_dataset = SuperResolutionDataset(
@@ -185,10 +175,7 @@ def main() -> None:
     best_val_loss = math.inf
     args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
 
-    print(
-        f"Training on {device} with {len(train_dataset)} train and "
-        f"{len(val_dataset)} validation images."
-    )
+    print(f"Training on {device} with {len(train_dataset)} train and {len(val_dataset)} validation images.")
     for epoch in range(1, args.epochs + 1):
         train_loss = run_epoch(model, train_loader, criterion, device, optimizer)
         val_loss = run_epoch(model, val_loader, criterion, device)
